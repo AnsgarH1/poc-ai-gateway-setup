@@ -1,0 +1,64 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: librechat
+  namespace: flux-system
+spec:
+  interval: 1h
+  timeout: 15m
+  targetNamespace: librechat
+  storageNamespace: librechat
+  chart:
+    spec:
+      chart: librechat
+      sourceRef:
+        kind: HelmRepository
+        name: librechat
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    librechat:
+      existingSecretName: "librechat-credentials-env"
+      configEnv:
+        ALLOW_REGISTRATION: "true"
+        ALLOW_EMAIL_LOGIN: "true"
+        MONGO_URI: "mongodb://mongodb.librechat.svc.cluster.local:27017/LibreChat"
+      configYamlContent: |
+        version: 1.3.5
+        cache: true
+        endpoints:
+          custom:
+            - name: "OpenRouter (via Gateway)"
+              apiKey: "not-needed"
+              baseURL: "http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1"
+              models:
+                default:
+                  - "google/gemma-3-27b-it:free"
+                  - "openai/gpt-4o"
+                  - "moonshotai/kimi-k2.6"
+                fetch: false
+              titleConvo: true
+              titleModel: "google/gemma-3-27b-it:free"
+              dropParams:
+                - "stop"
+              modelDisplayLabel: "LLM Gateway"
+
+    mongodb:
+      enabled: false
+
+    meilisearch:
+      enabled: true
+      image:
+        tag: "v1.7.3"
+      auth:
+        existingMasterKeySecret: "librechat-credentials-env"
+
+    redis:
+      enabled: false

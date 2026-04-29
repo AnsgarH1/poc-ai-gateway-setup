@@ -1,0 +1,22 @@
+---
+# OCI HelmRepository for agentgateway charts
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: agentgateway
+  namespace: flux-system
+spec:
+  type: oci
+  url: oci://cr.agentgateway.dev/charts
+  interval: 1h
+---
+# OCI HelmRepository for librechat chart
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: librechat
+  namespace: flux-system
+spec:
+  type: oci
+  url: oci://ghcr.io/danny-avila/librechat-chart
+  interval: 1h

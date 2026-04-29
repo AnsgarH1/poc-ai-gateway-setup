@@ -1,0 +1,70 @@
+---
+# Installs Gateway API CRDs from upstream GitHub release.
+# All other Kustomizations depend on this completing first.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gateway-api-crds
+  namespace: flux-system
+spec:
+  interval: 1h
+  sourceRef:
+    kind: GitRepository
+    name: gateway-api
+  path: ./config/crd/standard
+  prune: true
+  wait: true
+  timeout: 5m
+---
+# Installs agentgateway: namespace, Helm sources, HelmReleases,
+# Gateway, HTTPRoute, and AgentgatewayBackend.
+# Depends on gateway-api-crds so Gateway/HTTPRoute CRDs exist.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: OCIRepository
+    name: local
+  path: ./agentgateway
+  prune: true
+  wait: true
+  timeout: 10m
+  dependsOn:
+    - name: gateway-api-crds
+---
+# Installs agentgateway CRs (Backend, Gateway, HTTPRoute).
+# Depends on agentgateway so CRDs from the Helm chart exist first.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: agentgateway-backends
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: OCIRepository
+    name: local
+  path: ./agentgateway/backends
+  prune: true
+  wait: false
+  dependsOn:
+    - name: agentgateway
+---
+# Installs LibreChat: namespace, MongoDB, and LibreChat HelmRelease.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: librechat
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: OCIRepository
+    name: local
+  path: ./librechat
+  prune: true
+  wait: false

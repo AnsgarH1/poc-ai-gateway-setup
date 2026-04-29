@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: librechat-config
+  namespace: librechat
+data:
+  librechat.yaml: |
+    version: 1.3.5
+    cache: true
+    endpoints:
+      custom:
+        - name: "OpenRouter (via Gateway)"
+          apiKey: "not-needed"
+          baseURL: "http://agentgateway-proxy.agentgateway-system.svc.cluster.local/v1"
+          models:
+            default:
+              - "google/gemma-4-27b-it:free"
+              - "openai/gpt-4o"
+              - "anthropic/claude-sonnet-4"
+            fetch: false
+          titleConvo: true
+          titleModel: "google/gemma-4-27b-it:free"
+          dropParams:
+            - "stop"
+          modelDisplayLabel: "LLM Gateway"
